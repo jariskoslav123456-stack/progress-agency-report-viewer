@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org; connect-src https://lsrexbftifjpjcxsvupx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Progress Agency Patrol - GPS audit</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar" aria-label="GPS audit">
+      <header class="brand-header">
+        <div class="brand-mark" aria-hidden="true">PA</div>
+        <div>
+          <h1>GPS audit trasy</h1>
+          <p id="reportMeta">Načítavam report...</p>
+        </div>
+      </header>
+
+      <section id="loadingPanel" class="notice notice-info" aria-live="polite">
+        Overujem bezpečný prístup k GPS dôkazom.
+      </section>
+      <section id="errorPanel" class="notice notice-error" hidden aria-live="assertive"></section>
+
+      <div id="viewerControls" hidden>
+        <section class="metric-strip" aria-label="GPS metriky">
+          <div><strong id="rawPointCount">0</strong><span>raw bodov</span></div>
+          <div><strong id="analyzedPointCount">0</strong><span>analyzovaných</span></div>
+          <div><strong id="visiblePointCount">0</strong><span>zobrazených</span></div>
+        </section>
+
+        <div class="field-group">
+          <label for="workerSelect">Pracovník</label>
+          <select id="workerSelect"></select>
+        </div>
+        <div class="field-group">
+          <label for="runSelect">Obchôdzka</label>
+          <select id="runSelect"></select>
+        </div>
+
+        <section class="filter-grid" aria-label="Filtre mapy">
+          <label><input type="checkbox" id="riskOnly"> Iba rizikové trasy</label>
+          <label><input type="checkbox" id="showRejected" checked> Rejected body</label>
+          <label><input type="checkbox" id="showCheckpoints" checked> NFC checkpointy</label>
+          <label><input type="checkbox" id="showPoints"> Raw body pri priblížení</label>
+        </section>
+
+        <div class="action-row">
+          <button type="button" id="fitRoute" title="Zobraziť celú trasu">Celá trasa</button>
+          <button type="button" id="fitRisk" title="Zobraziť rizikový úsek">Rizikový úsek</button>
+        </div>
+        <div class="action-row">
+          <a id="csvLink" class="button-link" href="#" target="_blank" rel="noreferrer">GPS CSV</a>
+          <a id="geoJsonLink" class="button-link" href="#" target="_blank" rel="noreferrer">GeoJSON</a>
+        </div>
+
+        <section class="legend" aria-label="Legenda">
+          <span><i class="legend-dot route"></i>trasa</span>
+          <span><i class="legend-dot risk"></i>rizikový úsek</span>
+          <span><i class="legend-dot rejected"></i>rejected</span>
+          <span><i class="legend-dot checkpoint"></i>checkpoint</span>
+        </section>
+
+        <section id="runCards" class="run-list" aria-label="Obchôdzky"></section>
+        <section id="detail" class="detail-panel" aria-live="polite"></section>
+        <p id="accessExpiry" class="expiry"></p>
+      </div>
+    </aside>
+
+    <section class="map-stage" aria-label="Mapa GPS trasy">
+      <div id="map"></div>
+      <div id="player" class="player" hidden>
+        <button type="button" id="back" aria-label="Predchádzajúci bod" title="Predchádzajúci bod">&#9664;</button>
+        <button type="button" id="play" aria-label="Prehrať trasu" title="Prehrať trasu">&#9654;</button>
+        <button type="button" id="pause" aria-label="Pozastaviť" title="Pozastaviť">&#10074;&#10074;</button>
+        <button type="button" id="forward" aria-label="Nasledujúci bod" title="Nasledujúci bod">&#9654;&#9654;</button>
+        <select id="playbackSpeed" aria-label="Rýchlosť prehrávania">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="5">5x</option>
+        </select>
+        <input type="range" id="timeline" min="0" value="0" aria-label="Pozícia v trase">
+        <span id="currentPoint"></span>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>
