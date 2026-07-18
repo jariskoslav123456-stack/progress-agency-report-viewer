@@ -476,6 +476,10 @@ function parseGeoJson(geoJson) {
 }
 
 function bindControls() {
+  window.addEventListener("hashchange", () => {
+    const hash = parseHash();
+    if (hash.run) selectRun(hash.run, hash.segment, true);
+  });
   byId("workerSelect").addEventListener("change", () => {
     const runs = populateRunSelect(null);
     if (runs[0]) selectRun(runs[0].patrolRunId, null, true);
